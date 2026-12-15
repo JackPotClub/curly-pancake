@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Transaction History - Rupiyo Earn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-blue: #1649b8;
+      --dark-blue: #0d3285;
+      --bg-gray: #f2f5fa;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --amber-amt: #d97706;
+      --completed-bg: #e7f8ef;
+      --completed-text: #15803d;
+      --completed-border: #bbf7d0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-gray);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 90px;
+      box-shadow: 0 0 30px rgba(15, 23, 42, 0.08);
+      overflow-x: hidden;
+    }
+
+    /* Smooth Animations */
+    @keyframes fadeUpIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    .anim-summary {
+      animation: fadeUpIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .anim-tabs {
+      animation: fadeUpIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+    }
+
+    .anim-record {
+      animation: fadeUpIn 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    }
+
+    /* Top Gradient Header */
+    .top-header {
+      background: linear-gradient(135deg, #1a54cf 0%, #0d3285 100%);
+      color: #ffffff;
+      padding: 18px 18px 66px 18px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .back-btn {
+      position: absolute;
+      left: 16px;
+      top: 20px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .back-btn:active {
+      transform: scale(0.9);
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .header-center {
+      text-align: center;
+    }
+
+    .header-center h1 {
+      font-size: 18.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      margin-bottom: 3px;
+    }
+
+    .header-center p {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 500;
+    }
+
+    /* Main Content Wrapper */
+    .content-wrapper {
+      padding: 0 15px;
+      margin-top: -44px;
+    }
+
+    /* Ledger Summary Card */
+    .summary-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 18px 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+      margin-bottom: 16px;
+    }
+
+    .stat-col {
+      position: relative;
+    }
+
+    .stat-col:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 12%;
+      height: 76%;
+      width: 1px;
+      background: #eef2f6;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.65px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .stat-val-orders {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .stat-val-settled {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--primary-blue);
+    }
+
+    .stat-val-processing {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--amber-amt);
+    }
+
+    /* Filter Pills Row */
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+      margin-bottom: 18px;
+    }
+
+    .filter-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: var(--text-dark);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 15px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .filter-pill:active {
+      transform: scale(0.96);
+    }
+
+    .filter-pill.active {
+      background: linear-gradient(180deg, #1b56d6 0%, #0e348a 100%);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 5px 14px rgba(22, 73, 184, 0.25);
+    }
+
+    /* Verified Records Section Header */
+    .records-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 2px 12px 2px;
+    }
+
+    .records-header h2 {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .orders-count {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Transaction Record Card */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tx-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.045);
+      border: 1px solid #edf2f7;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .tx-card:active {
+      transform: scale(0.99);
+    }
+
+    .tx-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .tx-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .status-badge {
+      background: var(--completed-bg);
+      color: var(--completed-text);
+      border: 1px solid var(--completed-border);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--completed-text);
+      animation: pulseDot 2s infinite;
+    }
+
+    .tx-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .tx-row-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .tx-row-val {
+      color: var(--text-dark);
+      font-weight: 700;
+    }
+
+    .tx-row-val.credited {
+      color: var(--primary-blue);
+      font-weight: 800;
+    }
+
+    .tx-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .empty-state {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 0 10px 0;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .nav-item.active {
+      color: var(--primary-blue);
+      font-weight: 700;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Top Gradient Header -->
+    <header class="top-header">
+      <button class="back-btn" onclick="goToPage('index.html')" aria-label="Back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <div class="header-center">
+        <h1>Transaction History</h1>
+        <p>Verified ledger statement</p>
+      </div>
+    </header>
+
+    <main class="content-wrapper">
+      <!-- Summary Card -->
+      <section class="summary-card anim-summary">
+        <div class="stat-col">
+          <div class="stat-label">ORDERS</div>
+          <div class="stat-val-orders" id="summaryOrders">1 Total</div>
+        </div>
+        <div class="stat-col">
+          <div class="stat-label">SETTLED</div>
+          <div class="stat-val-settled" id="summarySettled">₹110.00</div>
+        </div>
+        <div class="stat-col">
+          <div class="stat-label">PROCESSING</div>
+          <div class="stat-val-processing" id="summaryProcessing">₹0.00</div>
+        </div>
+      </section>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs anim-tabs">
+        <button class="filter-pill active" data-filter="all" onclick="setFilter('all', this)">All Records</button>
+        <button class="filter-pill" data-filter="incentives" onclick="setFilter('incentives', this)">Incentives &amp; Credits</button>
+        <button class="filter-pill" data-filter="withdraw" onclick="setFilter('withdraw', this)">Withdraw</button>
+      </div>
+
+      <!-- Verified Records Header -->
+      <div class="records-header anim-tabs">
+        <h2>Verified Records</h2>
+        <span class="orders-count" id="recordsCount">1 orders</span>
+      </div>
+
+      <!-- Transaction Cards List -->
+      <div class="tx-list anim-record" id="txList"></div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="goToPage('index.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button class="nav-item" onclick="goToPage('task.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="9" y1="13" x2="15" y2="13"></line>
+          <line x1="9" y1="17" x2="15" y2="17"></line>
+        </svg>
+        <span>Task</span>
+      </button>
+
+      <button class="nav-item" onclick="goToPage('reffer.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>Refer</span>
+      </button>
+
+      <button class="nav-item" onclick="goToPage('withdraw.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Account</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    function getLiveDateTime() {
+      const now = new Date();
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const day = String(now.getDate()).padStart(2, '0');
+      const month = months[now.getMonth()];
+      const year = now.getFullYear();
+
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'pm' : 'am';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      const formattedHours = String(hours).padStart(2, '0');
+
+      return `${day} ${month} ${year}, ${formattedHours}:${minutes}:${seconds} ${ampm}`;
+    }
+
+    const transactions = [
+      {
+        id: 'TXN-F3CC9C28',
+        category: 'incentives',
+        title: 'Registration Bonus',
+        status: 'Completed',
+        source: 'System Bonus',
+        value: '₹110.00',
+        credited: '₹110.00',
+        liveTime: true
+      }
+    ];
+
+    let activeFilter = 'all';
+
+    function goToPage(url) {
+      window.location.href = url;
+    }
+
+    function setFilter(filterKey, btnEl) {
+      activeFilter = filterKey;
+      document.querySelectorAll('.filter-pill').forEach(pill => pill.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderTransactions(true);
+    }
+
+    function renderTransactions(animate = false) {
+      const listEl = document.getElementById('txList');
+      const countEl = document.getElementById('recordsCount');
+      const nowFormatted = getLiveDateTime();
+
+      const filtered = activeFilter === 'all'
+        ? transactions
+        : transactions.filter(item => item.category === activeFilter);
+
+      countEl.textContent = `${filtered.length} orders`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No ${activeFilter === 'withdraw' ? 'withdrawal' : 'incentive'} records found yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((tx, index) => {
+        const displayDate = tx.liveTime ? nowFormatted : tx.date;
+        const animClass = animate ? 'anim-record' : '';
+        return `
+          <article class="tx-card ${animClass}" style="${animate ? `animation-delay: ${index * 0.06}s` : ''}">
+            <div class="tx-top">
+              <div class="tx-title">${tx.title}</div>
+              <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>${tx.status}</span>
+              </div>
+            </div>
+
+            <div class="tx-rows">
+              <div class="tx-row">
+                <span class="tx-row-label">Source / Method</span>
+                <span class="tx-row-val">${tx.source}</span>
+              </div>
+              <div class="tx-row">
+                <span class="tx-row-label">Transaction Value</span>
+                <span class="tx-row-val">${tx.value}</span>
+              </div>
+              <div class="tx-row">
+                <span class="tx-row-label">Net Credited</span>
+                <span class="tx-row-val credited">${tx.credited}</span>
+              </div>
+            </div>
+
+            <div class="tx-footer">
+              <span>Ref: ${tx.id}</span>
+              <span id="live-tx-time-${tx.id}">${displayDate}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    renderTransactions(true);
+
+    setInterval(() => {
+      const nowFormatted = getLiveDateTime();
+      transactions.forEach(tx => {
+        if (tx.liveTime) {
+          const el = document.getElementById(`live-tx-time-${tx.id}`);
+          if (el) el.textContent = nowFormatted;
+        }
+      });
+    }, 1000);
+  </script>
+
+  <!-- Firebase Modular SDK Setup (Error-Safe) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBAOiioHdckcmwUDoap9R5QIuKeN4YdlGI",
+      authDomain: "reward444.firebaseapp.com",
+      projectId: "reward444",
+      storageBucket: "reward444.firebasestorage.app",
+      messagingSenderId: "1001422841402",
+      appId: "1:1001422841402:web:fe132944a8644f56e47703",
+      measurementId: "G-8WVV2XJM4D"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      isSupported().then((supported) => {
+        if (supported && window.location.protocol.startsWith("http")) {
+          getAnalytics(app);
+        }
+      }).catch(() => {});
+    } catch (err) {
+      console.warn("Firebase initialization skipped:", err.message);
+    }
+  </script>
+</body>
+</html>

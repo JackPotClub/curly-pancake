@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rupiyo Earn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-blue: #1649b8;
+      --dark-blue: #0e3386;
+      --bg-gray: #f3f6fb;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --gold-border: #c5a059;
+      --gold-bg: #fcf8ee;
+      --gold-text: #8c6619;
+      --green-bg: #e7f8ef;
+      --green-text: #108a49;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-gray);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 88px;
+      box-shadow: 0 0 30px rgba(15, 23, 42, 0.08);
+      overflow-x: hidden;
+    }
+
+    /* Top Gradient Header */
+    .top-header {
+      background: linear-gradient(135deg, #1b56d6 0%, #0d3285 100%);
+      color: #ffffff;
+      padding: 22px 20px 64px 20px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .brand-title h1 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .refresh-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Main Content Wrapper */
+    .content-wrapper {
+      padding: 0 16px;
+      margin-top: -46px;
+    }
+
+    /* Balance Card */
+    .balance-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .balance-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .balance-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .invites-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary-blue);
+      letter-spacing: 0.5px;
+      background: #eef3ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .balance-amount {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.1;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .balance-amount .rupee {
+      color: var(--primary-blue);
+      font-size: 34px;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-withdraw,
+    .btn-history {
+      height: 45px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-withdraw {
+      background: linear-gradient(180deg, #1a54cf 0%, #103999 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 4px 12px rgba(22, 73, 184, 0.28);
+    }
+
+    .btn-history {
+      background: #fdfbf7;
+      color: var(--text-dark);
+      border: 1.2px solid #e7dec8;
+    }
+
+    .btn-withdraw:active,
+    .btn-history:active {
+      transform: scale(0.97);
+    }
+
+    /* Spotlight Gold Card: New User Task */
+    .spotlight-card {
+      background: linear-gradient(180deg, #fffdf8 0%, #fbf6ea 100%);
+      border: 1.5px solid var(--gold-border);
+      border-radius: 20px;
+      padding: 17px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 6px 16px rgba(197, 160, 89, 0.12);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .spotlight-card:active {
+      transform: scale(0.985);
+    }
+
+    .pill-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .pill-gold {
+      background-color: #f4ebd4;
+      color: var(--gold-text);
+    }
+
+    .pill-blue {
+      background-color: #e9f0ff;
+      color: var(--primary-blue);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      line-height: 1.42;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .circle-action {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1b56d6 0%, #0e348a 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(22, 73, 184, 0.25);
+    }
+
+    /* 2-Column Grid for Watch & Earn + Survey */
+    .two-col-tasks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mini-task-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 15px 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      border-top: 3.5px solid var(--primary-blue);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.15s ease;
+    }
+
+    .mini-task-card:active {
+      transform: scale(0.975);
+    }
+
+    .mini-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mini-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #eef3ff;
+      color: var(--primary-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .mini-desc {
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Recent Withdrawals Section */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 2px 11px 2px;
+    }
+
+    .section-header h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .live-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #16a34a;
+      display: inline-block;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .payout-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .payout-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.035);
+    }
+
+    .payout-left h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .payout-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .verified-star {
+      color: #eab308;
+      font-weight: 700;
+    }
+
+    .payout-amount-pill {
+      background-color: var(--green-bg);
+      color: var(--green-text);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 9px 0 11px 0;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .nav-item.active {
+      color: var(--primary-blue);
+      font-weight: 700;
+    }
+
+    .nav-item svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="brand-title">
+          <div class="brand-icon">₹</div>
+          <h1>RUPIYO EARN</h1>
+        </div>
+        <button type="button" class="refresh-btn" onclick="refreshBalance()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 2v6h-6"></path>
+            <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+            <path d="M3 22v-6h6"></path>
+            <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <main class="content-wrapper">
+      <!-- Balance Card -->
+      <section class="balance-card">
+        <div class="balance-top">
+          <span class="balance-label">AVAILABLE ACCOUNT BALANCE</span>
+          <span class="invites-badge">0 INVITES</span>
+        </div>
+        <div class="balance-amount">
+          <span class="rupee">₹</span><span>110.00</span>
+        </div>
+        <div class="action-buttons">
+          <button type="button" class="btn-withdraw" onclick="goToPage('withdraw.html')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <polyline points="19 12 12 19 5 12"></polyline>
+            </svg>
+            Withdraw
+          </button>
+          <button type="button" class="btn-history" onclick="goToPage('histry.html')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            History
+          </button>
+        </div>
+      </section>
+
+      <!-- Spotlight Card: New User Task ₹130 -> task.html -->
+      <div class="spotlight-card" onclick="goToPage('task.html')">
+        <div>
+          <span class="pill-tag pill-gold">★ INSTANT VERIFICATION</span>
+          <div class="card-title">New User Task: Earn ₹130</div>
+          <div class="card-desc">Complete this 20-sec task now &amp; unlock instant withdrawal to UPI or Bank!</div>
+        </div>
+        <div class="circle-action">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 2-Column Tasks: Watch & Earn + Survey -> task.html -->
+      <div class="two-col-tasks">
+        <div class="mini-task-card" onclick="goToPage('task.html')">
+          <div class="mini-top-row">
+            <span class="pill-tag pill-blue" style="margin-bottom:0;">WATCH &amp; EARN</span>
+            <div class="mini-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="mini-title">Watch &amp; Earn</div>
+            <div class="mini-desc">Join partner channels &amp; earn ₹130 bonus.</div>
+          </div>
+        </div>
+
+        <div class="mini-task-card" onclick="goToPage('task.html')">
+          <div class="mini-top-row">
+            <span class="pill-tag pill-blue" style="margin-bottom:0;">SURVEY</span>
+            <div class="mini-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="mini-title">Earn by Doing Survey</div>
+            <div class="mini-desc">Share brand feedback for instant rewards.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Withdrawals Section -->
+      <div class="section-header">
+        <h2>Recent Withdrawals</h2>
+        <span class="live-badge"><span class="live-dot"></span> Live Payouts</span>
+      </div>
+
+      <div class="payout-list">
+        <div class="payout-card">
+          <div class="payout-left">
+            <h3>Pandey just withdraw</h3>
+            <div class="payout-meta">
+              <span>2 min ago</span>
+              <span><span class="verified-star">★</span> UPI Verified</span>
+            </div>
+          </div>
+          <div class="payout-amount-pill">₹320.00</div>
+        </div>
+
+        <div class="payout-card">
+          <div class="payout-left">
+            <h3>Rohit withdraw</h3>
+            <div class="payout-meta">
+              <span>4 min ago</span>
+              <span><span class="verified-star">★</span> UPI Verified</span>
+            </div>
+          </div>
+          <div class="payout-amount-pill">₹147.00</div>
+        </div>
+
+        <div class="payout-card">
+          <div class="payout-left">
+            <h3>Prime trader withdraw</h3>
+            <div class="payout-meta">
+              <span>3 min ago</span>
+              <span><span class="verified-star">★</span> UPI Verified</span>
+            </div>
+          </div>
+          <div class="payout-amount-pill">₹234.00</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button type="button" class="nav-item" onclick="goToPage('task.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="9" y1="13" x2="15" y2="13"></line>
+          <line x1="9" y1="17" x2="15" y2="17"></line>
+        </svg>
+        <span>Task</span>
+      </button>
+
+      <button type="button" class="nav-item" onclick="goToPage('reffer.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>Refer</span>
+      </button>
+
+      <button type="button" class="nav-item" onclick="goToPage('withdraw.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Account</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script>
+    function goToPage(url) {
+      window.location.href = url;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    function refreshBalance() {
+      showToast('Wallet synced: ₹110.00');
+    }
+  </script>
+
+  <!-- Firebase Modular SDK Setup (Error-Safe) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBAOiioHdckcmwUDoap9R5QIuKeN4YdlGI",
+      authDomain: "reward444.firebaseapp.com",
+      projectId: "reward444",
+      storageBucket: "reward444.firebasestorage.app",
+      messagingSenderId: "1001422841402",
+      appId: "1:1001422841402:web:fe132944a8644f56e47703",
+      measurementId: "G-8WVV2XJM4D"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      isSupported().then((supported) => {
+        if (supported && window.location.protocol.startsWith("http")) {
+          getAnalytics(app);
+        }
+      }).catch(() => {});
+    } catch (err) {
+      console.warn("Firebase initialization skipped:", err.message);
+    }
+  </script>
+</body>
+                </html>

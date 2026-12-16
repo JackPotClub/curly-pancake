@@ -401,7 +401,7 @@
 
       <!-- Progress Row -->
       <div class="progress-row">
-        <span class="progress-count" id="progressText">Progress: 0/6</span>
+        <span class="progress-count" id="progressText">Progress: 0/8</span>
         <span class="live-verify-text">Live Telegram Verification</span>
       </div>
 
@@ -461,11 +461,12 @@
       1: [
         { id: 'c1', name: 'Daily Earning Tips', url: 'https://t.me/+J4XZq19JfiNiZGJl' },
         { id: 'c2', name: 'Gullak', url: 'https://t.me/+uEka-YCC4eRlOTE1' },
-        { id: 'c2', name: 'Op Earn', url: 'https://t.me/+chzf9UOFv3k5YzZl' },
+        { id: 'c2b', name: 'Op Earn', url: 'https://t.me/+chzf9UOFv3k5YzZl' },
         { id: 'c3', name: 'Free loots Earn', url: 'https://t.me/+9swbyaquUmplZDFl' },
         { id: 'c4', name: 'Yono Trick', url: 'https://t.me/+d9uR-Oe4lwUwMGI1' },
         { id: 'c5', name: 'Daily Voucher', url: 'https://t.me/+bvVjB2XzxAs3Zjdl' },
-        { id: 'c6', name: 'Bonus Loot Channel', url: 'https://t.me/+RBQCvv35OZIzMzhl' }
+        { id: 'c6', name: 'Bonus Loot Channel', url: 'https://t.me/+RBQCvv35OZIzMzhl' },
+        { id: 'c22', name: 'Instant Loot Club', url: 'https://t.me/+dRUxN3E-amtmYTFl' }
       ],
       2: [
         { id: 'c7', name: 'Yono Looters', url: 'https://t.me/+_CJrSDVT5L5kYWQ1' },
@@ -638,7 +639,4 @@
     try {
       const app = initializeApp(firebaseConfig);
       isSupported().then((supported) => {
-        if (supported && window.location.protocol.startsWith("http")) {
-          getAnalytics(app);
-        }
-      }).catch(
+        if (supported && window.loca
